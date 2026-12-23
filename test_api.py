@@ -2,9 +2,11 @@ import requests
 
 url = "https://jsonplaceholder.typicode.com/users"
 
-response = requests.get(url, timeout=20)
+try:
 
-if response.status_code == 200:
+    response = requests.get(url, timeout=10)
+
+    response.raise_for_status()
 
     users = response.json()
 
@@ -21,5 +23,14 @@ if response.status_code == 200:
         print("Company:", company)
         print("-------------------")
 
-else:
-    print("API request failed:", response.status_code)
+except requests.exceptions.Timeout:
+    print("The API took too long to respond.")
+
+except requests.exceptions.HTTPError as error:
+    print("HTTP error:", error)
+
+except requests.exceptions.RequestException as error:
+    print("Network or request error:", error)
+
+except ValueError:
+    print("The API returned invalid JSON.")
