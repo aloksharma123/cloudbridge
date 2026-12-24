@@ -1,11 +1,14 @@
 
 import psycopg
-import getpass
+import os
 
 
 def get_connection():
 
-    password = getpass.getpass("PostgreSQL password: ")
+    password = os.getenv("DB_PASSWORD")
+
+    if not password:
+        raise RuntimeError("DB_PASSWORD is not configured.")
 
     connection = psycopg.connect(
         host="localhost",
