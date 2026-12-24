@@ -2,24 +2,44 @@
 import psycopg
 import getpass
 
-password = getpass.getpass("Enter your PostgreSQL password: ")
 
-try:
-    with psycopg.connect(
+def get_connection():
+
+    password = getpass.getpass("PostgreSQL password: ")
+
+    connection = psycopg.connect(
         host="localhost",
         port=5432,
         dbname="company",
         user="postgres",
         password=password
-    ) as connection:
+    )
+
+    return connection
+
+
+def save_customers(customers):
+
+    with get_connection() as connection:
 
         with connection.cursor() as cursor:
-            cursor.execute("SELECT current_database();")
-            database_name = cursor.fetchone()[0]
 
-            print("Connected to PostgreSQL successfully!")
-            print("Database:", database_name)
+            for customer in customers:
 
-except psycopg.OperationalError as error:
-    print("Database connection failed:")
-    print(error)
+                cursor.execute(
+                    """
+                    INSERT INTO customers (id, name, company)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (id)
+                    DO UPDATE SET
+                        name = EXCLUDED.name,
+                        company = EXCLUDED.company;
+                    """,
+                    (
+                        customer["id"],
+                        customer["name"],
+                        customer["company"]
+                    )
+                )
+
+    print("Customer data saved successfully!")
