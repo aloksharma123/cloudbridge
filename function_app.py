@@ -5,6 +5,7 @@ import json
 
 from api_client import get_access_token, fetch_customers
 from database import save_customers
+from transform import transform_customers
 
 app = func.FunctionApp(
     http_auth_level=func.AuthLevel.ANONYMOUS
@@ -34,14 +35,18 @@ def sync_customers(req: func.HttpRequest) -> func.HttpResponse:
         # Step 2: Fetch customer data
         customers = fetch_customers(token)
 
-        # Step 3: Save data in PostgreSQL
-        save_customers(customers)
+        # Step 3: Transform and validate data
+        clean_customers = transform_customers(customers)
+
+        # Step 4: Save clean data in PostgreSQL
+        save_customers(clean_customers)
 
         logging.info("CloudBridge synchronization completed.")
 
         result = {
             "status": "success",
-            "customers_synced": len(customers),
+            #"customers_synced": len(customers),
+            "customers_synced": len(clean_customers),
             "message": "Customer data synchronized successfully."
         }
 
