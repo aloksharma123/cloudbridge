@@ -1,4 +1,5 @@
 
+from psycopg.types.json import Jsonb
 import psycopg
 import os
 
@@ -46,3 +47,28 @@ def save_customers(customers):
                 )
 
     print("Customer data saved successfully!")
+
+    def save_rejections(rejected_customers):
+
+    if not rejected_customers:
+        print("No rejected records to save.")
+        return
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+
+            for rejection in rejected_customers:
+
+                cursor.execute(
+                    """
+                    INSERT INTO customer_rejections
+                    (customer_record, rejection_reason)
+                    VALUES (%s, %s);
+                    """,
+                    (
+                        Jsonb(rejection["record"]),
+                        rejection["reason"]
+                    )
+                )
+
+    print("Rejected records saved successfully!")

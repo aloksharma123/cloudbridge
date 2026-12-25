@@ -36,7 +36,7 @@ def sync_customers(req: func.HttpRequest) -> func.HttpResponse:
         customers = fetch_customers(token)
 
         # Step 3: Transform and validate data
-        clean_customers = transform_customers(customers)
+        clean_customers, rejected_customers = transform_customers(customers)
 
         # Step 4: Save clean data in PostgreSQL
         save_customers(clean_customers)
@@ -44,11 +44,13 @@ def sync_customers(req: func.HttpRequest) -> func.HttpResponse:
         logging.info("CloudBridge synchronization completed.")
 
         result = {
-            "status": "success",
-            #"customers_synced": len(customers),
-            "customers_synced": len(clean_customers),
-            "message": "Customer data synchronized successfully."
-        }
+    "status": "success",
+    "total_received": len(customers),
+    "accepted": len(clean_customers),
+    "rejected": len(rejected_customers),
+    "customers_synced": len(clean_customers),
+    "message": "Customer synchronization completed."
+}
 
         return func.HttpResponse(
             json.dumps(result),
