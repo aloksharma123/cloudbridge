@@ -48,7 +48,8 @@ def save_customers(customers):
 
     print("Customer data saved successfully!")
 
-    def save_rejections(rejected_customers):
+
+def save_rejections(rejected_customers):
 
     if not rejected_customers:
         print("No rejected records to save.")

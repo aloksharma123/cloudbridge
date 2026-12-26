@@ -4,7 +4,7 @@ import logging
 import json
 
 from api_client import get_access_token, fetch_customers
-from database import save_customers
+from database import save_customers, save_rejections
 from transform import transform_customers
 
 app = func.FunctionApp(
@@ -41,16 +41,19 @@ def sync_customers(req: func.HttpRequest) -> func.HttpResponse:
         # Step 4: Save clean data in PostgreSQL
         save_customers(clean_customers)
 
+        # Step 5: Save rejected records in PostgreSQL
+        save_rejections(rejected_customers)
+
         logging.info("CloudBridge synchronization completed.")
 
         result = {
-    "status": "success",
-    "total_received": len(customers),
-    "accepted": len(clean_customers),
-    "rejected": len(rejected_customers),
-    "customers_synced": len(clean_customers),
-    "message": "Customer synchronization completed."
-}
+            "status": "success",
+            "total_received": len(customers),
+            "accepted": len(clean_customers),
+            "rejected": len(rejected_customers),
+            "customers_synced": len(clean_customers),
+            "message": "Customer synchronization completed."
+        }
 
         return func.HttpResponse(
             json.dumps(result),
